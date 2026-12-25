@@ -1,0 +1,18 @@
+#!name = 酷我音乐
+#!desc = 网页面板登录获取账号 + 定时任务（签到/金币等）。安装后在浏览器打开 http://360.com/kuwo 登录账号，任务脚本按设定频率自动运行，23 点汇总通知。
+#!author = F1215128231
+#!homepage = https://github.com/F1215128231/kuwo-loon
+#!tag = 酷我,签到,任务
+
+[Argument]
+phone = input,"",tag=手机号,desc=登录面板预填手机号，可留空在面板里输入
+ocr = input,"",tag=OCR Key,desc=ocr.space 的 apikey，留空用免费额度
+notify = switch,true,tag=每次通知,desc=关掉后任务脚本仅 23 点发送汇总
+schedule = input,"0 * * * *",tag=任务频率,desc=cron 表达式，默认每小时整点运行
+
+[Script]
+http-request ^https?:\/\/360\.com\/kuwo script-path=https://raw.githubusercontent.com/F1215128231/kuwo-loon/main/kuwo_login.js,requires-body=true,timeout=60,tag=酷我登录,argument=[{phone},{ocr},{notify}]
+cron {schedule} script-path=https://raw.githubusercontent.com/F1215128231/kuwo-loon/main/kuwo_task.js,timeout=600,tag=酷我任务,argument=[{notify}]
+
+[Mitm]
+hostname = *.kuwo.cn, 360.com
