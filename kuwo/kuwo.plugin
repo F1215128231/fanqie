@@ -8,8 +8,8 @@
 [Argument]
 phone = input,"",tag=手机号,desc=登录面板预填手机号，可留空在面板里输入
 ocr = input,"",tag=OCR Key,desc=ocr.space 的 apikey，留空用免费额度
-notify = switch,true,tag=每次通知,desc=关掉后任务脚本仅 23 点发送汇总
-schedule = input,"0 * * * *",tag=任务频率,desc=cron 表达式，默认每小时整点运行
+notify = switch,false,tag=每次通知,desc=关掉后任务脚本仅 23 点发送汇总
+schedule = input,"15 1-23/1 * * *",tag=任务频率,desc=cron 表达式，默认每天 1-23 点每小时 15 分运行
 
 [Script]
 http-request ^https?:\/\/360\.com\/kuwo script-path=https://raw.githubusercontent.com/F1215128231/fanqie/main/kuwo/kuwo_login.js,requires-body=true,timeout=60,tag=酷我登录,argument=[{phone},{ocr},{notify}]
