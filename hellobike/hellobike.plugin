@@ -10,11 +10,11 @@
 ^https?:\/\/(?:mi|v2mi)\.gdt\.qq\.com\/(?:gdt_mview\.fcg|server_bidding2)(?:\?|$) reject-200
 
 [Script]
-http-request ^https:\/\/resource\.51downapp\.cn\/f414fbc17c411b4e986ba8891c738a49\.json\?(?:[^#]*&)?md5=e5230c919f7e3f3af3256161fbfaa0e2&(?:[^#]*&)?hbe_qx_ui=1\.3$ script-path=https://cdn.jsdelivr.net/gh/F1215128231/kuwo-loon@main/hellobike/hellobike.js, requires-body=true, timeout=10, tag=哈啰净化模板
-http-response ^https:\/\/api\.hellobike\.com(?::443)?\/secretkey(?:\?|$) script-path=https://cdn.jsdelivr.net/gh/F1215128231/kuwo-loon@main/hellobike/hellobike.js, requires-body=true, timeout=10, tag=哈啰净化密钥
-http-request ^https?:\/\/(?:api|marketingapi|entertainment)\.hellobike\.com(?::\d+)?\/api(?:\?|$) script-path=https://cdn.jsdelivr.net/gh/F1215128231/kuwo-loon@main/hellobike/hellobike.js, requires-body=true, timeout=10, tag=哈啰净化请求
-http-response ^https?:\/\/(?:api|marketingapi|entertainment)\.hellobike\.com(?::\d+)?\/api(?:\?|$) script-path=https://cdn.jsdelivr.net/gh/F1215128231/kuwo-loon@main/hellobike/hellobike.js, requires-body=true, timeout=10, tag=哈啰净化响应
-http-response ^https:\/\/taxiapi\.hellobike\.com(?::443)?\/api(?:\?|$) script-path=https://cdn.jsdelivr.net/gh/F1215128231/kuwo-loon@main/hellobike/hellobike.js, requires-body=true, timeout=10, tag=哈啰净化车主
+http-request ^https:\/\/resource\.51downapp\.cn\/f414fbc17c411b4e986ba8891c738a49\.json\?(?:[^#]*&)?md5=e5230c919f7e3f3af3256161fbfaa0e2&(?:[^#]*&)?hbe_qx_ui=1\.3$ script-path=https://cdn.jsdelivr.net/gh/F1215128231/fanqie@main/hellobike/hellobike.js, requires-body=true, timeout=10, tag=哈啰净化模板
+http-response ^https:\/\/api\.hellobike\.com(?::443)?\/secretkey(?:\?|$) script-path=https://cdn.jsdelivr.net/gh/F1215128231/fanqie@main/hellobike/hellobike.js, requires-body=true, timeout=10, tag=哈啰净化密钥
+http-request ^https?:\/\/(?:api|marketingapi|entertainment)\.hellobike\.com(?::\d+)?\/api(?:\?|$) script-path=https://cdn.jsdelivr.net/gh/F1215128231/fanqie@main/hellobike/hellobike.js, requires-body=true, timeout=10, tag=哈啰净化请求
+http-response ^https?:\/\/(?:api|marketingapi|entertainment)\.hellobike\.com(?::\d+)?\/api(?:\?|$) script-path=https://cdn.jsdelivr.net/gh/F1215128231/fanqie@main/hellobike/hellobike.js, requires-body=true, timeout=10, tag=哈啰净化响应
+http-response ^https:\/\/taxiapi\.hellobike\.com(?::443)?\/api(?:\?|$) script-path=https://cdn.jsdelivr.net/gh/F1215128231/fanqie@main/hellobike/hellobike.js, requires-body=true, timeout=10, tag=哈啰净化车主
 
 [MITM]
 hostname = api.hellobike.com, taxiapi.hellobike.com, marketingapi.hellobike.com, entertainment.hellobike.com, api-htp.beizi.biz, adservice.sigmob.cn, tm.sigmob.cn, mi.gdt.qq.com, v2mi.gdt.qq.com, resource.51downapp.cn

@@ -7,7 +7,7 @@
 在 Loon 插件页添加订阅：
 
 ```
-https://raw.githubusercontent.com/F1215128231/kuwo-loon/main/kuwo/kuwo.plugin
+https://raw.githubusercontent.com/F1215128231/fanqie/main/kuwo/kuwo.plugin
 ```
 
 使用：
@@ -25,7 +25,7 @@ https://raw.githubusercontent.com/F1215128231/kuwo-loon/main/kuwo/kuwo.plugin
 在 Loon 插件页添加订阅：
 
 ```
-https://raw.githubusercontent.com/F1215128231/kuwo-loon/main/loopback/LocalDeviceLoopback.plugin
+https://raw.githubusercontent.com/F1215128231/fanqie/main/loopback/LocalDeviceLoopback.plugin
 ```
 
 启用后将开发工具的目标地址设置为 10.7.0.1。
