@@ -1,7 +1,7 @@
 #!name = 哈啰净化
 #!desc = 净化弹窗、首页推荐流、借钱入口与会员领券横条，隐藏我的页推广宫格、推荐、奖励金、接单券提醒及钱包金融整排，去除车主接单列表会员推广卡片。由 QX 版（作者 TG@ZenMoFiShi）适配 Loon，首次使用请打开哈啰首页和我的页捕获动态密钥。
 #!author = ZenMoFeiShi (QX) / Muse (Loon 适配)
-#!icon = https://f1215128231.github.io/fanqie/hellobike.svg
+#!icon = https://cdn.jsdelivr.net/gh/MCdasheng/icon@master/hellobike.png
 
 [Rewrite]
 ^https?:\/\/api-htp\.beizi\.biz\/mb\/sdk0\/json(?:\?|$) reject-200
