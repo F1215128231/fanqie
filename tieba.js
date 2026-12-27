@@ -194,49 +194,19 @@ function barWrapper(bar) {
 
 function showmsg() {
   return new Promise((resolve) => {
-    // 数据: 签到数量
     const allbarCnt = $.bars.length
     let allsignCnt = 0
     let cursignCnt = 0
     let curfailCnt = 0
     $.bars.filter((bar) => bar.isSign).forEach((bar) => (allsignCnt += 1))
     $.bars.filter((bar) => bar.iscurSign && bar.issignSuc).forEach((bar) => (cursignCnt += 1))
-    $.bars.filter((bar) => bar.iscurSign && !bar.issignSuc).forEach((bar) => (curfailCnt += 1))
-    $.bars = [true, 'true'].includes($.CFG_isOrderBars) ? $.bars.sort((a, b) => b.contsignCnt - a.contsignCnt) : $.bars
+    const failed = $.bars.filter((bar) => bar.iscurSign && !bar.issignSuc)
+    curfailCnt = failed.length
     allsignCnt += cursignCnt
-    // 通知: 副标题
-    let tiebasubt = '贴吧: '
-    if (allbarCnt == allsignCnt) tiebasubt += '成功'
-    else if (allbarCnt == curfailCnt) tiebasubt += '失败'
-    else tiebasubt += '部分'
-    let zhidaosubt = '知道: '
-    if ($.zhidao.isSignSuc && $.zhidao.signNo === 0) zhidaosubt += '成功'
-    else if ($.zhidao.isSignSuc && $.zhidao.signNo === 2) zhidaosubt += '重复'
-    else zhidaosubt += '失败'
-    // 通知: 详情
-    let _curPage = 1
-    const _totalPage = Math.ceil(allbarCnt / $.CFG_maxShowBars)
-
-    $.desc = []
-    $.bars.forEach((bar, index) => {
-      const barno = index + 1
-      // const signbar = `${bar.isSign || bar.issignSuc ? '🟢' : '🔴'} [${barno}]【${bar.name}】排名: ${bar.signRank}`
-      const signbar = `${bar.isSign || bar.issignSuc ? '🟢' : '🔴'} [${barno}]【${bar.name}】`
-      const signlevel = `等级: ${bar.level}`
-      const signexp = `经验: ${bar.exp}`
-      const signcnt = `连签: ${bar.contsignCnt}/${bar.totalsignCnt}天`
-      const signmsg = `${bar.isSign || bar.issignSuc ? '' : `失败原因: ${bar.signMsg}\n`}`
-      $.desc.push(`${signbar} ${signlevel}, ${signexp}${signmsg ? ' ' + signmsg.trim() : ''}`)
-      if (barno % $.CFG_maxShowBars === 0 || barno === allbarCnt) {
-        const _descinfo = []
-        _descinfo.push(`共签: ${allsignCnt}/${allbarCnt}, 本次成功: ${cursignCnt}, 本次失败: ${curfailCnt}`)
-        _descinfo.push(`点击查看详情, 第 ${_curPage++}/${_totalPage} 页`)
-        $.subt = `${tiebasubt}, ${zhidaosubt}`
-        $.desc = [..._descinfo, '', ...$.desc].join('\n')
-        $.msg($.name, $.subt, $.desc)
-        $.desc = []
-      }
-    })
+    const subt = allbarCnt == allsignCnt ? '签到成功' : allsignCnt == 0 ? '签到失败' : '签到部分失败'
+    const lines = [`共签 ${allsignCnt}/${allbarCnt} · 成功 ${allsignCnt} · 失败 ${curfailCnt}`]
+    failed.forEach((bar) => lines.push(`🔴 ${bar.name} Lv.${bar.level} ${bar.signMsg || ''}`.trim()))
+    $.msg('百度贴吧签到', subt, lines.join('\n'))
     resolve()
   })
 }
