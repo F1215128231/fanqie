@@ -133,7 +133,22 @@ async function runCron() {
             $.log(`💰[${displayName}]当前金币:${score}`);
             if (score >= BUSINESS_CONSTANTS.MIN_SCORE_FOR_CONVERT) {
                 const ok = await Convert(ID);
-                $.msg("酷我音乐", ok ? "🎉兑换成功" : "⚠️兑换失败", ok ? `${displayName} 金币${score}，已兑换7天超级会员` : `${displayName} 金币${score}，兑换7天超级会员失败，请手动检查`);
+                if (ok) {
+                    const after = await getAsset(ID, true);
+                    const remain = after?.data?.remainScore ?? (score - 49999);
+                    let expire = "";
+                    try {
+                        const [uid, sid] = ID.split('@');
+                        let h = JSON.parse(JSON.stringify(kw_headers)); h["Host"] = "vip1.kuwo.cn";
+                        const resp = await $.http.get({ url: `http://vip1.kuwo.cn/vip/v2/user/vip?op=ui&uid=${uid}&sid=${sid}&signver=new`, headers: h });
+                        const vip = JSON.parse(resp.body).data || {};
+                        let t = Number(vip.svipExpire || 0);
+                        if (t) { if (t < 1e12) t *= 1000; const d = new Date(t); expire = `${d.getFullYear()}-${String(d.getMonth() + 1).padStart(2, "0")}-${String(d.getDate()).padStart(2, "0")}`; }
+                    } catch (e) { }
+                    $.msg("酷我音乐", "🎉兑换成功", `已兑换7天超级会员 · 剩余金币${remain}${expire ? ` · 会员到期${expire}` : ""}`);
+                } else {
+                    $.log(`兑换失败，不发送通知`);
+                }
             } else {
                 $.log(`金币未满${BUSINESS_CONSTANTS.MIN_SCORE_FOR_CONVERT}，跳过兑换`);
             }
