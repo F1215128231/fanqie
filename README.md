@@ -1,31 +1,61 @@
-# Loon 插件仓库
+# fanqie — Loon 插件仓库
 
-## 酷我音乐签到（kuwo/）
+个人自用 Loon 插件，订阅链接均为 GitHub Pages 短链接，在 Loon 插件页添加订阅即可。
 
-远程订阅插件：网页面板登录 + 定时任务。
+## 酷我音乐签到
 
-在 Loon 插件页添加订阅：
+网页面板登录获取账号 + 定时任务（签到/金币等）。
 
 ```
-https://raw.githubusercontent.com/F1215128231/fanqie/main/kuwo/kuwo.plugin
+https://f1215128231.github.io/fanqie/kuwo.plugin
 ```
 
 使用：
 
 1. 安装插件后，在浏览器打开 http://360.com/kuwo 登录酷我账号（需开启 MITM 并信任证书）。
-2. 任务脚本按插件参数里的 cron 频率自动运行（默认每小时整点），23 点发送当日汇总。
-3. 参数：手机号（预填）、OCR Key、每次通知开关、任务频率，均可在插件设置里改。
+2. 任务脚本按设定频率自动运行（默认每天 1–23 点每小时 15 分），23 点发送当日汇总通知。
+3. 参数：手机号（登录面板预填）、OCR Key、每次通知开关（默认关）、任务频率，均可在插件设置里改。
 
 账号 cookie 保存在 Loon 本地，不经过本仓库。
 
-## 本机开发服务回环（loopback/）
+### 自动兑换版
 
-为本机开发工具提供 LocalDevVPN 的 IPv4 回环机制：将发往 10.7.0.1 的数据包收进 TUN 并反射回本机，不走代理。需要 Loon 3.5.3（Build 1007）以上。
-
-在 Loon 插件页添加订阅：
+与上面同一插件名，详细说明里标注了自动兑换：金币满 50000 时，每天 00:01 自动兑换 7 天超级会员，兑换结果通知。其余功能与普通版一致。两个版本二选一安装，不要同时启用。
 
 ```
-https://raw.githubusercontent.com/F1215128231/fanqie/main/loopback/LocalDeviceLoopback.plugin
+https://f1215128231.github.io/fanqie/kuwo-svip.plugin
 ```
 
-启用后将开发工具的目标地址设置为 10.7.0.1。
+## 哈啰净化
+
+哈啰出行全套净化：开屏/弹窗广告、首页信息流推广、借钱入口、会员横条、我的页推广、钱包金融、车主接单会员卡等。QX 脚本适配 Loon 版（原作者 ZenMoFeiShi）。
+
+```
+https://f1215128231.github.io/fanqie/hellobike.plugin
+```
+
+使用：安装后打开哈啰 App，插件会自动捕获动态密钥（约 3 天有效，过期自动重新捕获）。若装好后广告仍在，卸载重装哈啰 App 再打开即可。
+
+## 百度贴吧签到
+
+百度贴吧 + 百度知道每日自动签到。串行签到、失败自动重试（最终仍失败时等 60 秒整轮再执行一次），只发一条汇总通知：成功只报共签/成功/失败数，失败才列出吧名、等级和原因。
+
+```
+https://f1215128231.github.io/fanqie/tieba.plugin
+```
+
+使用：
+
+1. 参数「获取 Cookie」开关默认关，需要抓 Cookie 时打开，在 Safari 或贴吧 App 里访问 tieba.baidu.com，抓到后通知提示，再把开关关掉。
+2. 参数「任务频率」默认每天 9:00，可在插件设置里改。
+3. Cookie 保存在 Loon 本地，不经过本仓库。
+
+## 本机开发服务回环
+
+为本机开发工具提供 LocalDevVPN 的 IPv4 回环机制：将发往 10.7.0.1 的数据包收进 TUN 并反射回本机，不走代理。
+
+```
+https://f1215128231.github.io/fanqie/loopback.plugin
+```
+
+注意：Loon 3.5.4 起已删除 IP Rewrite（reflect）功能，此插件在 3.5.4 及以上版本无法工作，仅适用于 3.5.3（Build 1007）。新版请改用 iPadn 内置回环或 LocalDevVPN。
