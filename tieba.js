@@ -41,6 +41,14 @@ function tieba() {
           failed.forEach((bar) => { bar.isSign = false; bar.iscurSign = false })
           await signbars(failed)
         }
+        // 仍有失败: 等 1 分钟整轮再执行一次
+        const stillFailed = $.bars.filter((bar) => bar.iscurSign && !bar.issignSuc && bar.signNo !== 2150040)
+        if (stillFailed.length) {
+          $.log('', `🔁 仍有 ${stillFailed.length} 个失败, 1 分钟后整轮再执行一次`)
+          await $.wait(60000)
+          stillFailed.forEach((bar) => { bar.isSign = false; bar.iscurSign = false })
+          await signbars(stillFailed)
+        }
         // await getbars($.bars)
       } catch (e) {
         $.logErr(e, resp)

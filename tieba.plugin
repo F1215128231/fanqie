@@ -6,10 +6,12 @@
 #!icon = https://cdn.jsdelivr.net/gh/Orz-3/mini@master/Color/tieba.png
 
 [Argument]
-schedule = input,"0,3 9 * * *",tag=任务频率,desc=cron 表达式，默认每天 9:00 和 9:03 各运行一次
+schedule = input,"0 9 * * *",tag=任务频率,desc=cron 表达式，默认每天 9:00 运行
+cookie = switch,false,tag=获取 Cookie,desc=打开后访问 tieba.baidu.com 自动抓取 Cookie，抓完请关掉
 
 [Script]
 cron {schedule} script-path=https://f1215128231.github.io/fanqie/tieba.js,timeout=600,tag=贴吧签到
+http-request ^https?:\/\/tieba\.baidu\.com\/ script-path=https://f1215128231.github.io/fanqie/tieba_cookie.js,timeout=60,tag=贴吧获取Cookie,enable={cookie}
 
 [Mitm]
 hostname = tieba.baidu.com, zhidao.baidu.com
