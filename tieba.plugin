@@ -1,0 +1,15 @@
+#!name = 百度贴吧签到
+#!desc = 贴吧 + 知道签到。修复版：通知分页精简（每页 6 个吧、一行一个），串行签到降低「签得太快」失败，失败自动重试 2 轮。Cookie 沿用原脚本的 chavy_cookie_tieba。
+#!author = chavyleung / Muse (修复)
+#!homepage = https://github.com/F1215128231/fanqie
+#!tag = 贴吧,签到,任务
+#!icon = https://cdn.jsdelivr.net/gh/Orz-3/mini@master/Color/tieba.png
+
+[Argument]
+schedule = input,"0,3 9 * * *",tag=任务频率,desc=cron 表达式，默认每天 9:00 和 9:03 各运行一次
+
+[Script]
+cron {schedule} script-path=https://f1215128231.github.io/fanqie/tieba.js,timeout=600,tag=贴吧签到
+
+[Mitm]
+hostname = tieba.baidu.com, zhidao.baidu.com
