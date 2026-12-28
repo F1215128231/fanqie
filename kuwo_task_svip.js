@@ -464,10 +464,10 @@ async function Convert(ID) {
     try {
         const resp = await $.http.get({ url: `https://integralapi.kuwo.cn/api/v1/online/sign/getExchangeAward?loginUid=${uid}&loginSid=${sid}&quotaId=161&exchangeType=svip`, headers: kw_headers });
         const o = JSON.parse(resp.body);
-        const desc = o.data?.description || "";
-        $.log(`    >兑换:${desc} status=${o.data?.status}`);
+        const desc = o.data?.description || o.msg || "";
+        $.log(`    >兑换:code=${o.code} ${desc} status=${o.data?.status} raw=${resp.body.slice(0, 200)}`);
         if (o.code === 200 && o.data?.status !== 500 && !desc.includes("库存")) return { ok: true };
-        if (desc.includes("库存")) return { ok: false, reason: "当日库存不足" };
+        if (desc.includes("库存") || o.data?.status === 500) return { ok: false, reason: "当日库存不足" };
         return { ok: false, reason: "接口返回异常" };
     } catch (e) { $.log(`兑换解析失败${e.message}`); }
     return { ok: false, reason: "接口返回异常" };
