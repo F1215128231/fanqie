@@ -11,13 +11,14 @@ schedule = input,"15 1-23/1 * * *",tag=任务频率,desc=cron 表达式，默认
 exchange_schedule = input,"1 0 * * *",tag=兑换定时,desc=cron 表达式，默认每天 00:01 自动兑换
 exchange_success_notify = switch,true,tag=兑换成功通知,desc=兑换成功时通知
 exchange_fail_notify = switch,false,tag=兑换失败通知,desc=兑换失败时通知（库存不足/金币不足）
+capture = switch,true,tag=捕获设备标识,desc=打开酷我任务页自动捕获设备标识，捕获后可关
 
 [Script]
 http-request ^https?:\/\/360\.com\/kuwo script-path=https://f1215128231.github.io/fanqie/kuwo_login.js,requires-body=true,timeout=60,tag=酷我登录,argument=[{notify}]
 cron {schedule} script-path=https://f1215128231.github.io/fanqie/kuwo_task_svip.js,timeout=600,tag=酷我任务,argument=[{notify}]
 cron {exchange_schedule} script-path=https://f1215128231.github.io/fanqie/kuwo_task_svip.js,timeout=120,tag=酷我自动兑换,argument=[{exchange_success_notify},{exchange_fail_notify}]
 
-http-request ^https?:\/\/integralapi\.kuwo\.cn\/ script-path=https://f1215128231.github.io/fanqie/kuwo_capture.js,timeout=10,tag=酷我捕获设备标识
+http-request ^https?:\/\/integralapi\.kuwo\.cn\/ script-path=https://f1215128231.github.io/fanqie/kuwo_capture.js,timeout=10,tag=酷我捕获设备标识,enable={capture}
 
 [Mitm]
 hostname = *.kuwo.cn, 360.com
