@@ -132,8 +132,8 @@ async function runCron() {
             const score = asset?.data?.remainScore ?? 0;
             $.log(`💰[${displayName}]当前金币:${score}`);
             if (score >= BUSINESS_CONSTANTS.MIN_SCORE_FOR_CONVERT) {
-                const ok = await Convert(ID);
-                if (ok) {
+                const res = await Convert(ID);
+                if (res.ok) {
                     const after = await getAsset(ID, true);
                     const remain = after?.data?.remainScore ?? (score - 49999);
                     let expire = "";
@@ -147,10 +147,10 @@ async function runCron() {
                     } catch (e) { }
                     $.msg("酷我音乐", "🎉兑换成功", `已兑换7天超级会员 · 剩余金币${remain}${expire ? ` · 会员到期${expire}` : ""}`);
                 } else {
-                    $.log(`兑换失败，不发送通知`);
+                    $.msg("酷我音乐", "兑换失败", `${res.reason} · 当前金币${score}`);
                 }
             } else {
-                $.log(`金币未满${BUSINESS_CONSTANTS.MIN_SCORE_FOR_CONVERT}，跳过兑换`);
+                $.msg("酷我音乐", "兑换失败", `金币不足 · 当前金币${score}，还差${BUSINESS_CONSTANTS.MIN_SCORE_FOR_CONVERT - score}`);
             }
         }
         return;
@@ -226,7 +226,7 @@ async function executeTasks(ID, displayName, dailyStats) {
     try {
         if (beforeScore >= BUSINESS_CONSTANTS.MIN_SCORE_FOR_CONVERT) {
             const convertSuccess = await Convert(ID);
-            if (convertSuccess) taskSuccessCount++;
+            if (convertSuccess.ok) taskSuccessCount++;
         }
     } catch (e) { $.log(`  -兑换异常:${e.message}`); }
     if (await Clockin(ID)) taskSuccessCount++;
@@ -464,9 +464,13 @@ async function Convert(ID) {
     try {
         const resp = await $.http.get({ url: `https://integralapi.kuwo.cn/api/v1/online/sign/getExchangeAward?loginUid=${uid}&loginSid=${sid}&quotaId=161&exchangeType=svip`, headers: kw_headers });
         const o = JSON.parse(resp.body);
-        if (o.code === 200) { $.log(`    >兑换:${o.data.description}`); return true; }
+        const desc = o.data?.description || "";
+        $.log(`    >兑换:${desc} status=${o.data?.status}`);
+        if (o.code === 200 && o.data?.status !== 500 && !desc.includes("库存")) return { ok: true };
+        if (desc.includes("库存")) return { ok: false, reason: "当日库存不足" };
+        return { ok: false, reason: "接口返回异常" };
     } catch (e) { $.log(`兑换解析失败${e.message}`); }
-    return false;
+    return { ok: false, reason: "接口返回异常" };
 }
 function Env(name) {
     const isLoon = typeof $loon !== "undefined", isSurge = typeof $httpClient !== "undefined" && !isLoon, isQX = typeof $task !== "undefined";
