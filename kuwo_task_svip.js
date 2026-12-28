@@ -88,8 +88,8 @@ const CONFIG = {
 const kw_headers = {
     'Origin': `https://h5app.kuwo.cn`,
     'Host': `integralapi.kuwo.cn`,
-    'User-Agent': `Mozilla/5.0 (iPhone; CPU iPhone OS 16_0 like Mac OS X) AppleWebKit/605.1.15 (KHTML, like Gecko) Mobile/15E148 KWMusic/11.2.3.0 DeviceModel/iPhone13,2 NetType/WIFI kuwopage`,
-    'Referer': `https://h5app.kuwo.cn/`,
+    'User-Agent': `Mozilla/5.0 (iPhone; CPU iPhone OS 18_7 like Mac OS X) AppleWebKit/605.1.15 (KHTML, like Gecko) Mobile/15E148 KWMusic/12.2.8.0 DeviceModel/iPhone18,2 NetType/WWAN kuwopage`,
+    'Referer': `https://h5app.kuwo.cn/apps/earning-sign/goods_detail.html?id=161&exchangeType=svip`,
     'Accept-Language': `zh-CN,zh-Hans;q=0.9`
 };
 let notifyMsg = [];
