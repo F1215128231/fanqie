@@ -145,7 +145,7 @@ async function runCron() {
                         let t = Number(vip.svipExpire || 0);
                         if (t) { if (t < 1e12) t *= 1000; const d = new Date(t); expire = `${d.getFullYear()}-${String(d.getMonth() + 1).padStart(2, "0")}-${String(d.getDate()).padStart(2, "0")}`; }
                     } catch (e) { }
-                    $.msg("酷我音乐", "🎉兑换成功", `已兑换7天超级会员 · 剩余金币${remain}${expire ? ` · 会员到期${expire}` : ""}`);
+                    $.msg("酷我音乐", "🎉兑换成功", `已兑换7天超级会员 · 剩余金币${remain}${expire ? `\n会员到期${expire}` : ""}`);
                 } else {
                     $.msg("酷我音乐", "兑换失败", `${res.reason} · 当前金币${score}`);
                 }
