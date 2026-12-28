@@ -462,7 +462,7 @@ async function BoxTask(ID) {
 async function Convert(ID) {
     const [uid, sid] = ID.split('@');
     try {
-        const resp = await $.http.get({ url: `https://integralapi.kuwo.cn/api/v1/online/sign/getExchangeAward?loginUid=${uid}&loginSid=${sid}&quotaId=161&exchangeType=svip`, headers: kw_headers });
+        const resp = await $.http.get({ url: `https://integralapi.kuwo.cn/api/v1/online/sign/getExchangeAward?loginUid=${uid}&loginSid=${sid}&platform=ios&source=kwplayer_ip_12.2.8.0_TJ.ipa&version=12.2.8.0&quotaId=161&exchangeType=svip&apiv=9`, headers: kw_headers });
         const o = JSON.parse(resp.body);
         const desc = o.data?.description || o.msg || "";
         $.log(`    >兑换:code=${o.code} ${desc} status=${o.data?.status} raw=${resp.body.slice(0, 200)}`);
