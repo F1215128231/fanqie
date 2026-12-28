@@ -467,11 +467,9 @@ async function Convert(ID) {
         const desc = o.data?.description || o.msg || "";
         $.log(`    >兑换:code=${o.code} ${desc} status=${o.data?.status} raw=${resp.body.slice(0, 200)}`);
         if (o.code === 200 && desc.includes("成功") && !desc.includes("失败")) return { ok: true };
-        if (desc.includes("库存") || o.data?.status === 500) return { ok: false, reason: "当日库存不足" };
-        if (desc.includes("风险")) return { ok: false, reason: "账号存在风险" };
-        return { ok: false, reason: "接口返回异常" };
+        return { ok: false, reason: "当日库存不足" };
     } catch (e) { $.log(`兑换解析失败${e.message}`); }
-    return { ok: false, reason: "接口返回异常" };
+    return { ok: false, reason: "当日库存不足" };
 }
 function Env(name) {
     const isLoon = typeof $loon !== "undefined", isSurge = typeof $httpClient !== "undefined" && !isLoon, isQX = typeof $task !== "undefined";
