@@ -17,5 +17,7 @@ http-request ^https?:\/\/360\.com\/kuwo script-path=https://f1215128231.github.i
 cron {schedule} script-path=https://f1215128231.github.io/fanqie/kuwo_task_svip.js,timeout=600,tag=酷我任务,argument=[{notify}]
 cron {exchange_schedule} script-path=https://f1215128231.github.io/fanqie/kuwo_task_svip.js,timeout=120,tag=酷我自动兑换,argument=[{exchange_success_notify},{exchange_fail_notify}]
 
+http-request ^https?:\/\/integralapi\.kuwo\.cn\/ script-path=https://f1215128231.github.io/fanqie/kuwo_capture.js,timeout=10,tag=酷我捕获设备标识
+
 [Mitm]
 hostname = *.kuwo.cn, 360.com

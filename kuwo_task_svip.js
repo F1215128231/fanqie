@@ -463,8 +463,11 @@ async function BoxTask(ID) {
 }
 async function Convert(ID) {
     const [uid, sid] = ID.split('@');
+    let dev = {};
+    try { dev = JSON.parse($.getdata("kuwo_device_id") || "{}"); } catch (e) {}
+    const devQ = (dev.appUid && dev.q36) ? `&appUid=${dev.appUid}&q36=${dev.q36}` : "";
     try {
-        const resp = await $.http.get({ url: `https://integralapi.kuwo.cn/api/v1/online/sign/getExchangeAward?loginUid=${uid}&loginSid=${sid}&platform=ios&source=kwplayer_ip_12.2.8.0_TJ.ipa&version=12.2.8.0&quotaId=161&exchangeType=svip&apiv=9`, headers: kw_headers });
+        const resp = await $.http.get({ url: `https://integralapi.kuwo.cn/api/v1/online/sign/getExchangeAward?loginUid=${uid}&loginSid=${sid}${devQ}&platform=ios&source=kwplayer_ip_12.2.8.0_TJ.ipa&version=12.2.8.0&quotaId=161&exchangeType=svip&apiv=9`, headers: kw_headers });
         const o = JSON.parse(resp.body);
         const desc = o.data?.description || o.msg || "";
         $.log(`兑换结果 ${(desc.includes("成功") && !desc.includes("失败")) ? "成功" : "当日库存不足"}`);
