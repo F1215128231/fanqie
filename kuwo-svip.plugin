@@ -6,15 +6,15 @@
 #!icon = https://raw.githubusercontent.com/sonichy/KuWo/master/icon.png
 
 [Argument]
-phone = input,"",tag=手机号,desc=登录面板预填手机号，可留空在面板里输入
-ocr = input,"",tag=OCR Key,desc=ocr.space 的 apikey，留空用免费额度
 notify = switch,false,tag=每次通知,desc=关掉后任务脚本仅 23 点发送汇总
 schedule = input,"15 1-23/1 * * *",tag=任务频率,desc=cron 表达式，默认每天 1-23 点每小时 15 分运行
+exchange_schedule = input,"1 0 * * *",tag=兑换定时,desc=cron 表达式，默认每天 00:01 自动兑换
+exchange_notify = switch,true,tag=兑换通知,desc=关掉后兑换成功失败都不通知
 
 [Script]
-http-request ^https?:\/\/360\.com\/kuwo script-path=https://f1215128231.github.io/fanqie/kuwo_login.js,requires-body=true,timeout=60,tag=酷我登录,argument=[{phone},{ocr},{notify}]
+http-request ^https?:\/\/360\.com\/kuwo script-path=https://f1215128231.github.io/fanqie/kuwo_login.js,requires-body=true,timeout=60,tag=酷我登录,argument=[{notify}]
 cron {schedule} script-path=https://f1215128231.github.io/fanqie/kuwo_task_svip.js,timeout=600,tag=酷我任务,argument=[{notify}]
-cron "1 0 * * *" script-path=https://f1215128231.github.io/fanqie/kuwo_task_svip.js,timeout=120,tag=酷我00:01自动兑换,argument="mode=exchange"
+cron {exchange_schedule} script-path=https://f1215128231.github.io/fanqie/kuwo_task_svip.js,timeout=120,tag=酷我自动兑换,argument=[{exchange_notify}]
 
 [Mitm]
 hostname = *.kuwo.cn, 360.com

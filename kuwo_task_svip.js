@@ -12,6 +12,7 @@ const ARGS = (() => {
     if (typeof input === "object") {
         args.notify = input.notify !== undefined ? ((input.notify === true || input.notify === "true" || input.notify === "1") ? "1" : "0") : "1";
         if (input.mode) args.mode = String(input.mode);
+        if (input.exchange_notify !== undefined) { args.mode = "exchange"; args.notify = (input.exchange_notify === true || input.exchange_notify === "true" || input.exchange_notify === "1") ? "1" : "0"; }
     } else {
         let str = String(input).trim();
         if (str.includes("=")) {
@@ -145,13 +146,13 @@ async function runCron() {
                         let t = Number(vip.svipExpire || 0);
                         if (t) { if (t < 1e12) t *= 1000; const d = new Date(t); expire = `${d.getFullYear()}-${String(d.getMonth() + 1).padStart(2, "0")}-${String(d.getDate()).padStart(2, "0")}`; }
                     } catch (e) { }
-                    $.msg("酷我音乐", "🎉兑换成功", `已兑换7天超级会员 · 剩余金币${remain}${expire ? `\n会员到期${expire}` : ""}`);
+                    if (ARGS.notify === "1") $.msg("酷我音乐", "🎉兑换成功", `已兑换7天超级会员 · 剩余金币${remain}${expire ? `\n会员到期${expire}` : ""}`);
                 } else {
-                    $.msg("酷我音乐", "兑换失败", `${res.reason} · 当前金币${score}`);
+                    if (ARGS.notify === "1") $.msg("酷我音乐", "兑换失败", `${res.reason} · 当前金币${score}`);
                 }
             } else {
                 $.log("兑换结果 金币不足");
-                $.msg("酷我音乐", "兑换失败", `金币不足 · 当前金币${score}，还差${BUSINESS_CONSTANTS.MIN_SCORE_FOR_CONVERT - score}`);
+                if (ARGS.notify === "1") $.msg("酷我音乐", "兑换失败", `金币不足 · 当前金币${score}，还差${BUSINESS_CONSTANTS.MIN_SCORE_FOR_CONVERT - score}`);
             }
         }
         return;
