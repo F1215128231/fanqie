@@ -150,6 +150,7 @@ async function runCron() {
                     $.msg("酷我音乐", "兑换失败", `${res.reason} · 当前金币${score}`);
                 }
             } else {
+                $.log("兑换结果 金币不足");
                 $.msg("酷我音乐", "兑换失败", `金币不足 · 当前金币${score}，还差${BUSINESS_CONSTANTS.MIN_SCORE_FOR_CONVERT - score}`);
             }
         }
@@ -465,7 +466,7 @@ async function Convert(ID) {
         const resp = await $.http.get({ url: `https://integralapi.kuwo.cn/api/v1/online/sign/getExchangeAward?loginUid=${uid}&loginSid=${sid}&platform=ios&source=kwplayer_ip_12.2.8.0_TJ.ipa&version=12.2.8.0&quotaId=161&exchangeType=svip&apiv=9`, headers: kw_headers });
         const o = JSON.parse(resp.body);
         const desc = o.data?.description || o.msg || "";
-        $.log(`兑换结果 ${desc || o.code}`);
+        $.log(`兑换结果 ${(desc.includes("成功") && !desc.includes("失败")) ? "成功" : "当日库存不足"}`);
         if (o.code === 200 && desc.includes("成功") && !desc.includes("失败")) return { ok: true };
         return { ok: false, reason: "当日库存不足" };
     } catch (e) { $.log(`兑换解析失败${e.message}`); }
