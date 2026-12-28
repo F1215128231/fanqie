@@ -100,7 +100,7 @@ const sleep = (ms) => new Promise(resolve => setTimeout(resolve, ms));
     $.done();
 })();
 async function runCron() {
-    $.log("🔔酷我任务脚本开始运行");
+    $.log("酷我音乐");
     let rawData = $.getdata(CONFIG.KEY);
     if (!rawData) {
         if (CONFIG.NOTIFY === "1" || isLastRun) {
@@ -120,7 +120,7 @@ async function runCron() {
         if (typeof x === 'string') return x.includes('@');
         return x && x.userid;
     });
-    $.log(`📝检测账号数量:${accountArr.length}`);
+    
     if (ARGS.mode === "exchange") {
         for (let i = 0; i < accountArr.length; i++) {
             let ID = accountArr[i];
@@ -130,7 +130,7 @@ async function runCron() {
             const displayName = nickname || `用户${i + 1}`;
             const asset = await getAsset(ID, true);
             const score = asset?.data?.remainScore ?? 0;
-            $.log(`💰[${displayName}]当前金币:${score}`);
+            $.log(`当前金币 ${score}`);
             if (score >= BUSINESS_CONSTANTS.MIN_SCORE_FOR_CONVERT) {
                 const res = await Convert(ID);
                 if (res.ok) {
@@ -465,7 +465,7 @@ async function Convert(ID) {
         const resp = await $.http.get({ url: `https://integralapi.kuwo.cn/api/v1/online/sign/getExchangeAward?loginUid=${uid}&loginSid=${sid}&platform=ios&source=kwplayer_ip_12.2.8.0_TJ.ipa&version=12.2.8.0&quotaId=161&exchangeType=svip&apiv=9`, headers: kw_headers });
         const o = JSON.parse(resp.body);
         const desc = o.data?.description || o.msg || "";
-        $.log(`    >兑换:code=${o.code} ${desc} status=${o.data?.status} raw=${resp.body.slice(0, 200)}`);
+        $.log(`兑换结果 ${desc || o.code}`);
         if (o.code === 200 && desc.includes("成功") && !desc.includes("失败")) return { ok: true };
         return { ok: false, reason: "当日库存不足" };
     } catch (e) { $.log(`兑换解析失败${e.message}`); }
