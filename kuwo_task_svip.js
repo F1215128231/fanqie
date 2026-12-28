@@ -148,11 +148,11 @@ async function runCron() {
                     } catch (e) { }
                     if (ARGS.notify === "1") $.msg("酷我音乐", "🎉兑换成功", `已兑换7天超级会员 · 剩余金币${remain}${expire ? `\n会员到期${expire}` : ""}`);
                 } else {
-                    if (ARGS.notify === "1") $.msg("酷我音乐", "兑换失败", `${res.reason} · 当前金币${score}`);
+                    $.log("兑换失败不通知"); if (false) $.msg("酷我音乐", "兑换失败", `${res.reason} · 当前金币${score}`);
                 }
             } else {
                 $.log("兑换结果 金币不足");
-                if (ARGS.notify === "1") $.msg("酷我音乐", "兑换失败", `金币不足 · 当前金币${score}，还差${BUSINESS_CONSTANTS.MIN_SCORE_FOR_CONVERT - score}`);
+                if (false) $.msg("酷我音乐", "兑换失败", `金币不足 · 当前金币${score}，还差${BUSINESS_CONSTANTS.MIN_SCORE_FOR_CONVERT - score}`);
             }
         }
         return;

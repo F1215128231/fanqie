@@ -9,7 +9,7 @@
 notify = switch,false,tag=每次通知,desc=关掉后任务脚本仅 23 点发送汇总
 schedule = input,"15 1-23/1 * * *",tag=任务频率,desc=cron 表达式，默认每天 1-23 点每小时 15 分运行
 exchange_schedule = input,"1 0 * * *",tag=兑换定时,desc=cron 表达式，默认每天 00:01 自动兑换
-exchange_notify = switch,true,tag=兑换通知,desc=关掉后兑换成功失败都不通知
+exchange_notify = switch,true,tag=兑换通知,desc=开：兑换成功通知，失败不通知；关：都不通知
 
 [Script]
 http-request ^https?:\/\/360\.com\/kuwo script-path=https://f1215128231.github.io/fanqie/kuwo_login.js,requires-body=true,timeout=60,tag=酷我登录,argument=[{notify}]
