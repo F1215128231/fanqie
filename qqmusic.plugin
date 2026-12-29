@@ -1,0 +1,17 @@
+#!name = QQ音乐签到
+#!desc = QQ音乐签到与金币领奖（原作者 TG@ZenMoFiShi，QX 脚本适配 Loon）。先开捕获开关，打开 QQ音乐金币签到页一次，看到「登录状态已捕获」后关掉捕获开关。任务只领取已可领的奖励。
+#!author = ZenMoFeiShi
+#!homepage = https://github.com/ZenmoFeiShi/Qx
+#!tag = QQ音乐,签到,金币
+#!icon = https://cdn.jsdelivr.net/gh/Orz-3/mini@master/Color/qqmusic.png
+
+[Argument]
+capture = switch,true,tag=捕获登录状态,desc=打开 QQ音乐金币签到页捕获，看到已捕获通知后关掉，不然会一直提示
+schedule = input,"0 * * * *",tag=任务频率,desc=cron 表达式，默认每小时整点运行
+
+[Script]
+http-request ^https:\/\/u6\.y\.qq\.com\/cgi-bin\/musics\.fcg\?(?:[^&]*&)*_webcgikey=GetSignInSummary(?:_[A-Za-z0-9_]+)?(?:&|$) script-path=https://f1215128231.github.io/fanqie/qqmusic.js,requires-body=true,timeout=30,tag=QQ音乐捕获,enable={capture}
+cron {schedule} script-path=https://f1215128231.github.io/fanqie/qqmusic.js,timeout=120,tag=QQ音乐任务
+
+[Mitm]
+hostname = u6.y.qq.com
