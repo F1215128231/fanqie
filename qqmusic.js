@@ -5,6 +5,7 @@ const $prefs = {
     removeValueForKey: (k) => $persistentStore.write(null, k)
 };
 const $notify = (t, s, b) => $notification.post(t, s || "", b || "");
+const TASK_NOTIFY = (() => { try { const i = typeof $argument !== "undefined" ? $argument : null; return !!(i && typeof i === "object" && (i.notify === true || i.notify === "true")); } catch (e) { return false; } })();
 const $task = {
     fetch: (o) => new Promise((resolve, reject) => {
         $httpClient.post({ url: o.url, headers: o.headers, body: o.body }, (err, resp, data) => {
@@ -574,8 +575,18 @@ function summarize(stats) {
     if (stats.later) parts.push(stats.later);
     if (stats.issues.length) parts.push('异常 ' + stats.issues.length + ' 项：' + stats.issues.slice(0,3).join('；'));
     qlog('汇总',parts.join(' ｜ '));
+    try {
+        const dkey = 'qqmusic_daily_coins';
+        let rec = read(dkey, null);
+        if (!rec || rec.date !== businessDay()) rec = { date: businessDay(), coins: 0 };
+        rec.coins += stats.coins || 0;
+        write(dkey, rec);
+        if (new Date().getHours() === 23) {
+            $notify('QQ音乐签到', '今日汇总', '今日获得 ' + rec.coins + ' 金币' + (stats.balance !== null && stats.balance !== undefined ? ' · 当前金币 ' + stats.balance : ''));
+        }
+    } catch (e) {}
     if (stats.first || stats.paid.size || stats.draws || stats.daily.length || stats.issues.length || stats.unknown.size || stats.reconciled || stats.later) {
-        $notify('QQ音乐 · ' + VERSION, parts[0], parts.slice(1).join('\n'));
+        if (TASK_NOTIFY) $notify('QQ音乐 · ' + VERSION, parts[0], parts.slice(1).join('\n'));
     }
 }
 
@@ -588,7 +599,7 @@ function today(value) {
 async function run() {
     const data = read(QK, null);
     if (!data || !data.uin || !data.authst) {
-        $notify('QQ音乐 · ' + VERSION,'没有本机登录状态','打开插件捕获开关，重开 QQ音乐进入金币签到页一次');
+        if (TASK_NOTIFY) $notify('QQ音乐 · ' + VERSION,'没有本机登录状态','打开插件捕获开关，重开 QQ音乐进入金币签到页一次');
         return;
     }
     started = Date.now(); day = businessDay();
@@ -789,6 +800,6 @@ if (typeof $request !== 'undefined') {
 } else {
     run().catch(e => {
         qlog('异常',errText(e));
-        $notify('QQ音乐 · ' + VERSION, '本轮中止', errText(e));
+        if (TASK_NOTIFY) $notify('QQ音乐 · ' + VERSION, '本轮中止', errText(e));
     }).finally(() => $done());
 }
