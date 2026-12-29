@@ -711,8 +711,81 @@ function zzcSign(payload) {
     return ("zzc" + one + bytesToBase64(bytes).replace(/[\\/+=]/g, "") + two).toLowerCase();
 }
 
+
+// ---- 自动兑换 7天超级会员 ----
+const EX_ARGS = (() => {
+    let a = { successNotify: "1", failNotify: "0", exchange: false };
+    try {
+        const input = typeof $argument !== "undefined" ? $argument : null;
+        if (input && typeof input === "object" && (input.exchange_success_notify !== undefined || input.exchange_fail_notify !== undefined)) {
+            a.exchange = true;
+            a.successNotify = (input.exchange_success_notify === true || input.exchange_success_notify === "true") ? "1" : "0";
+            a.failNotify = (input.exchange_fail_notify === true || input.exchange_fail_notify === "true") ? "1" : "0";
+        }
+    } catch (e) {}
+    return a;
+})();
+
+function findExchangeItem(root) {
+    let found = null;
+    const visit = (v, depth) => {
+        if (found || depth > 30 || !v) return;
+        if (typeof v === "string") {
+            if (v.includes('"taskID":7') || v.includes('"taskID": 7')) {
+                try { const o = JSON.parse(v); if (o && o.taskID === 7) { found = o; return; } } catch (e) {}
+            }
+            return;
+        }
+        if (typeof v !== "object") return;
+        if (v.taskID === 7 && v.productID) { found = v; return; }
+        for (const k of Object.keys(v)) visit(v[k], depth + 1);
+    };
+    visit(root, 0);
+    return found;
+}
+
+async function runExchange() {
+    const data = read(QK, null);
+    if (!data || !data.uin || !data.authst) {
+        if (EX_ARGS.failNotify === "1") $notify('QQ音乐签到', '兑换失败', '没有登录状态，先打开金币签到页捕获');
+        return;
+    }
+    started = Date.now(); day = businessDay(); lease = String(started); $prefs.setValueForKey(lease, LOCK);
+    const balance = await coinBalance(data);
+    console.log('[QQMusic] 当前金币 ' + balance);
+    if (balance < 34999) {
+        console.log('[QQMusic] 兑换结果 金币不足');
+        if (EX_ARGS.failNotify === "1") $notify('QQ音乐签到', '兑换失败', '金币不足 · 当前金币' + balance + '，还差' + (34999 - balance));
+        return;
+    }
+    const floors = await appPost(data, 'GetFloors', {
+        module: 'music.activeCenter.FloorManagerSvr', method: 'GetFloors',
+        param: { PageID: 'Zicb9v', PersonalityMode: 1, Release: 1 }
+    }, { ct: 1, cv: 210005, mesh: 'DevopsCoinCenter3' });
+    const item = findExchangeItem(floors);
+    if (!item || !item.productID || !item.skuID) throw problem('未找到7天超级会员商品');
+    const resp = await appPost(data, 'PlaceOrder', {
+        module: 'ark.tradecgi.TradeCgi', method: 'PlaceOrder',
+        param: { paySum: 0, productId: item.productID, skuId: item.skuID, business: item.business || 'ads_earning', otherParam: { points: item.cost || 34999 } }
+    });
+    console.log('[QQMusic] 下单返回 ' + text(JSON.stringify(resp && resp.req_0 || {})));
+    const after = await coinBalance(data);
+    if (balance - after >= 30000) {
+        console.log('[QQMusic] 兑换结果 成功，剩余金币 ' + after);
+        if (EX_ARGS.successNotify === "1") $notify('QQ音乐签到', '🎉兑换成功', '已兑换7天超级会员 · 剩余金币' + after);
+    } else {
+        console.log('[QQMusic] 兑换结果 当日库存不足');
+        if (EX_ARGS.failNotify === "1") $notify('QQ音乐签到', '兑换失败', '当日库存不足 · 当前金币' + after);
+    }
+}
+
 if (typeof $request !== 'undefined') {
     capture().catch(() => console.log('[QQMusic] 本机登录状态未更新')).finally(() => $done({}));
+} else if (EX_ARGS.exchange) {
+    runExchange().catch(e => {
+        console.log('[QQMusic] 兑换异常 ' + errText(e));
+        if (EX_ARGS.failNotify === "1") $notify('QQ音乐签到', '兑换失败', '当日库存不足');
+    }).finally(() => $done());
 } else {
     run().catch(e => {
         qlog('异常',errText(e));

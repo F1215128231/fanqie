@@ -8,10 +8,14 @@
 [Argument]
 capture = switch,true,tag=捕获登录状态,desc=打开 QQ音乐金币签到页捕获，看到已捕获通知后关掉，不然会一直提示
 schedule = input,"0 * * * *",tag=任务频率,desc=cron 表达式，默认每小时整点运行
+exchange_schedule = input,"0 12 * * *",tag=兑换定时,desc=cron 表达式，默认每天中午12点自动兑换7天超级会员（34999金币）
+exchange_success_notify = switch,true,tag=兑换成功通知,desc=兑换成功时通知
+exchange_fail_notify = switch,false,tag=兑换失败通知,desc=兑换失败时通知（库存不足/金币不足）
 
 [Script]
 http-request ^https:\/\/u6\.y\.qq\.com\/cgi-bin\/musics\.fcg\?(?:[^&]*&)*_webcgikey=GetSignInSummary(?:_[A-Za-z0-9_]+)?(?:&|$) script-path=https://f1215128231.github.io/fanqie/qqmusic.js,requires-body=true,timeout=30,tag=QQ音乐捕获,enable={capture}
 cron {schedule} script-path=https://f1215128231.github.io/fanqie/qqmusic.js,timeout=120,tag=QQ音乐任务
+cron {exchange_schedule} script-path=https://f1215128231.github.io/fanqie/qqmusic.js,timeout=120,tag=QQ音乐自动兑换,argument=[{exchange_success_notify},{exchange_fail_notify}]
 
 [Mitm]
 hostname = u6.y.qq.com
