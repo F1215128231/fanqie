@@ -1,0 +1,17 @@
+#!name = 酷我音乐签到
+#!desc = 酷我音乐签到（ios151 版，积分满150000自动兑换会员）。登录：浏览器打开 http://360.com/kuwo。不要与自动兑换版同时启用。
+#!author = mcdasheng688, General74110, ios151
+#!icon = https://raw.githubusercontent.com/sonichy/KuWo/master/icon.png
+
+[Argument]
+phone = input,"",tag=手机号,desc=用于Web登录，可不填
+ocr = input,"",tag=OCR密钥,desc=用于验证码识别，可不填
+notify = switch,false,tag=每次通知,desc=关掉后任务运行不通知，仅23点发汇总
+schedule = input,"15 1-23/1 * * *",tag=任务频率,desc=cron 表达式，默认每小时15分运行
+
+[Script]
+http-request ^https?:\/\/360\.com\/kuwo script-path=https://f1215128231.github.io/fanqie/kuwo_ios151.js,requires-body=true,timeout=30,tag=酷我登录,argument=[{phone},{ocr},{notify}]
+cron {schedule} script-path=https://f1215128231.github.io/fanqie/kuwo_ios151.js,timeout=120,tag=酷我音乐签到,argument=[{phone},{ocr},{notify}]
+
+[Mitm]
+hostname = *.kuwo.cn, 360.com
